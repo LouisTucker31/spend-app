@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+  <div class="statusbar"></div>
   <main id="app">
 
     <!-- HOME -->
@@ -131,6 +132,7 @@
 
   <div class="sheet-backdrop" id="sheet-backdrop"></div>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-drag" id="sheet-drag">
     <div class="sheet-grip"></div>
     <div class="sheet-head">
       <div class="icon" id="sheet-icon"></div>
@@ -139,6 +141,7 @@
         <p class="sheet-sub" id="sheet-sub"></p>
       </div>
       <button class="close" id="sheet-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
     </div>
     <div class="sheet-body" id="sheet-body"></div>
   </div>

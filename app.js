@@ -361,14 +361,76 @@
 
   // ---------- Sheet ----------
   let sheetCtx = null;
+  const sheetEl = $('sheet'), backdropEl = $('sheet-backdrop'), sheetBody = $('sheet-body');
   function openSheet(c, opts) {
     sheetCtx = { cycleKey: c.key, ...opts };
     renderSheet();
+    sheetBody.scrollTop = 0;
+    document.documentElement.classList.add('locked');
     document.body.classList.add('sheet-open');
   }
-  function closeSheet() { document.body.classList.remove('sheet-open'); sheetCtx = null; }
-  $('sheet-backdrop').addEventListener('click', closeSheet);
+  function closeSheet() {
+    if (!document.body.classList.contains('sheet-open')) return;
+    sheetEl.style.transition = '';
+    backdropEl.style.transition = '';
+    sheetEl.style.transform = '';
+    backdropEl.style.opacity = '';
+    document.body.classList.remove('sheet-open');
+    document.documentElement.classList.remove('locked');
+    sheetCtx = null;
+  }
+  backdropEl.addEventListener('click', closeSheet);
   $('sheet-close').addEventListener('click', closeSheet);
+
+  // Swipe down to dismiss
+  (() => {
+    let startY = 0, lastY = 0, lastT = 0, velocity = 0, dy = 0, tracking = false, dragging = false, fromHandle = false;
+    sheetEl.addEventListener('touchstart', e => {
+      if (e.touches.length !== 1 || e.target.closest('button')) { tracking = false; return; }
+      fromHandle = !!e.target.closest('#sheet-drag');
+      tracking = fromHandle || sheetBody.scrollTop <= 0;
+      dragging = false; dy = 0; velocity = 0;
+      startY = lastY = e.touches[0].clientY; lastT = performance.now();
+    }, { passive: true });
+    sheetEl.addEventListener('touchmove', e => {
+      if (!tracking) return;
+      const y = e.touches[0].clientY;
+      const d = y - startY;
+      if (!dragging) {
+        if (d < 4) { if (d < -4 && !fromHandle) tracking = false; return; }
+        if (!fromHandle && sheetBody.scrollTop > 0) { tracking = false; return; }
+        dragging = true;
+        sheetEl.style.transition = 'none';
+        backdropEl.style.transition = 'none';
+      }
+      e.preventDefault();
+      const now = performance.now();
+      velocity = (y - lastY) / Math.max(1, now - lastT);
+      lastY = y; lastT = now;
+      dy = Math.max(0, d);
+      sheetEl.style.transform = `translateY(${dy}px)`;
+      backdropEl.style.opacity = String(Math.max(0, 1 - dy / (sheetEl.offsetHeight || 400)));
+    }, { passive: false });
+    const end = () => {
+      if (!dragging) { tracking = false; return; }
+      dragging = tracking = false;
+      sheetEl.style.transition = '';
+      backdropEl.style.transition = '';
+      if (dy > Math.min(140, sheetEl.offsetHeight * 0.28) || velocity > 0.55) {
+        sheetEl.style.transform = 'translateY(105%)';
+        backdropEl.style.opacity = '0';
+        document.body.classList.remove('sheet-open');
+        document.documentElement.classList.remove('locked');
+        sheetCtx = null;
+        setTimeout(() => { sheetEl.style.transform = ''; backdropEl.style.opacity = ''; }, 360);
+      } else {
+        sheetEl.style.transform = '';
+        backdropEl.style.opacity = '';
+      }
+    };
+    sheetEl.addEventListener('touchend', end);
+    sheetEl.addEventListener('touchcancel', end);
+  })();
 
   function renderSheet() {
     if (!sheetCtx) return;
