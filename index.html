@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Spend">
+  <title>Spend</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main id="app">
+
+    <!-- HOME -->
+    <section class="view active" id="view-home" aria-label="Home">
+      <header class="top">
+        <p class="eyebrow" id="home-cycle"></p>
+        <h1 id="home-title">This month</h1>
+      </header>
+
+      <div class="tile hero">
+        <div class="hero-top">
+          <p class="label">Left to spend</p>
+          <span class="pill" id="home-status"></span>
+        </div>
+        <p class="hero-amount" id="home-remaining">£0.00</p>
+        <p class="hero-sub" id="home-budget-line"></p>
+        <div class="track">
+          <div class="track-fill" id="home-budget-bar"></div>
+          <div class="track-marker" id="home-month-bar"></div>
+        </div>
+        <div class="stats">
+          <div><p class="stat-label"><span class="key-bar" id="home-key"></span>Budget</p><p class="stat-value" id="home-budget-pct">0%</p></div>
+          <div><p class="stat-label"><span class="key-tick"></span>Month</p><p class="stat-value" id="home-month-pct">0%</p></div>
+          <div><p class="stat-label">Per day</p><p class="stat-value" id="home-safe-day">£0</p></div>
+        </div>
+        <p class="pace" id="home-pace"></p>
+      </div>
+
+      <form class="tile add" id="add-form" autocomplete="off">
+        <div class="segment" role="tablist">
+          <button type="button" class="seg active" data-type="expense">Spend</button>
+          <button type="button" class="seg" data-type="income">Income</button>
+        </div>
+        <label class="amount-wrap">
+          <span class="pound">£</span>
+          <input id="amount" class="amount" type="text" inputmode="decimal" placeholder="0.00" aria-label="Amount">
+        </label>
+        <div class="fields" id="fields">
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category"></select>
+          </div>
+          <div class="field" id="counts-field">
+            <label for="counts">In budget</label>
+            <select id="counts">
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+        </div>
+        <button class="primary" type="submit" id="add-btn">Add spend</button>
+      </form>
+    </section>
+
+    <!-- SPENDING -->
+    <section class="view" id="view-spending" aria-label="Spending">
+      <header class="top">
+        <h1>Spending</h1>
+      </header>
+      <div class="switcher">
+        <button class="nav-arrow" id="prev-cycle" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="switcher-text">
+          <p class="switcher-title" id="cycle-title"></p>
+          <p class="switcher-sub" id="cycle-range"></p>
+        </div>
+        <button class="nav-arrow" id="next-cycle" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="tile summary" id="cycle-summary"></div>
+      <div id="cycle-lists"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="view-settings" aria-label="Settings">
+      <header class="top">
+        <h1>Settings</h1>
+      </header>
+      <div class="tile">
+        <div class="field">
+          <label for="budget-input">Monthly budget</label>
+          <div class="amount-wrap small">
+            <span class="pound">£</span>
+            <input id="budget-input" class="amount" type="text" inputmode="decimal">
+          </div>
+        </div>
+        <p class="note" id="payday-note"></p>
+      </div>
+      <div class="tile list-tile">
+        <button class="row-btn" id="export-btn"><span>Export CSV</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        <label class="row-btn" for="import-input"><span>Import CSV</span><svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></label>
+        <input type="file" id="import-input" accept=".csv,text/csv" multiple hidden>
+      </div>
+      <div class="tile list-tile">
+        <button class="row-btn danger" id="clear-btn"><span>Delete all data</span></button>
+      </div>
+      <p class="version" id="version"></p>
+    </section>
+
+  </main>
+
+  <nav class="tabs">
+    <button class="tab active" data-view="home">
+      <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="tab" data-view="spending">
+      <svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
+      <span>Spending</span>
+    </button>
+    <button class="tab" data-view="settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <div class="sheet-backdrop" id="sheet-backdrop"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head">
+      <div class="icon" id="sheet-icon"></div>
+      <div>
+        <p class="sheet-title" id="sheet-title"></p>
+        <p class="sheet-sub" id="sheet-sub"></p>
+      </div>
+      <button class="close" id="sheet-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="sheet-body" id="sheet-body"></div>
+  </div>
+
+  <div class="toast" id="toast"><span id="toast-text"></span><button id="toast-action"></button></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
